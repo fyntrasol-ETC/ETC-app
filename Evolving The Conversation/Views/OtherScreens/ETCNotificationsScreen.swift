@@ -38,16 +38,6 @@ struct ETCNotificationsScreen: View {
             time: "3h",
             isUnread: false
         ),
-        AppNotification(
-            id: "4",
-            icon: "sparkles",
-            iconColor: AppTheme.Colors.orangeFallback,
-            iconBg: Color(red: 1.0, green: 0.95, blue: 0.88),
-            title: "Weekend offer",
-            body: "50% off Yearly Premium — ends Sunday.",
-            time: "1d",
-            isUnread: false
-        ),
     ]
     // NOTE: the notification titles/bodies above are sample data, not UI
     // chrome — they're intentionally left un-localized for now (matches

@@ -2,24 +2,8 @@
 "Profile" = "Perfil";
 "My Progress" = "Mi Progreso";
 "Certificates" = "Certificados";
-"Premium Plans" = "Planes Premium";
 "Settings" = "Configuración";
 "Help Center" = "Centro de Ayuda";
-
-/* ── PremiumPlansScreen ── */
-"Unlock everything" = "Desbloquea todo";
-"Unlimited courses, offline access, certificates & your AI tutor." = "Cursos ilimitados, acceso sin conexión, certificados y tu tutor de IA.";
-"Monthly" = "Mensual";
-"Yearly" = "Anual";
-"Lifetime" = "De por vida";
-"MOST POPULAR" = "MÁS POPULAR";
-"Save 50%" = "Ahorra 50%";
-"Upgrade now" = "Mejorar ahora";
-"Unlimited courses" = "Cursos ilimitados";
-"Offline access" = "Acceso sin conexión";
-"Verified certificates" = "Certificados verificados";
-"Live classes" = "Clases en vivo";
-"AI tutor & feedback" = "Tutor de IA y retroalimentación";
 
 /* ── MyProgressScreen ── */
 "Hours" = "Horas";
@@ -46,11 +30,11 @@
 /* ── HelpCenterScreen ── */
 "FAQ" = "Preguntas frecuentes";
 "How do I reset my streak?" = "¿Cómo reinicio mi racha?";
-"Your streak resets if you miss a day. You can use a streak freeze from the shop to protect it." = "Tu racha se reinicia si faltas un día. Puedes usar un congelador de racha de la tienda para protegerla.";
+"Your streak resets if you miss a day. Complete a lesson, quiz, or practice session each day to keep it going." = "Tu racha se reinicia si faltas un día. Completa una lección, un cuestionario o una sesión de práctica cada día para mantenerla.";
 "How are certificates issued?" = "¿Cómo se emiten los certificados?";
 "Certificates are issued automatically when you complete all lessons in a course with a passing score." = "Los certificados se emiten automáticamente cuando completas todas las lecciones de un curso con una calificación aprobatoria.";
 "Can I learn offline?" = "¿Puedo aprender sin conexión?";
-"Yes! Premium members can download lessons for offline access from the course detail screen." = "¡Sí! Los miembros Premium pueden descargar lecciones para acceso sin conexión desde la pantalla de detalles del curso.";
+"You can practice anytime with our built-in audio lessons, flashcards, and quizzes. An internet connection is required for AI feedback and progress sync." = "Puedes practicar en cualquier momento con nuestras lecciones de audio, tarjetas de estudio y cuestionarios integrados. Se requiere conexión a internet para la retroalimentación de IA y la sincronización del progreso.";
 "Contact support" = "Contactar soporte";
 "Email" = "Correo electrónico";
 "WhatsApp" = "WhatsApp";
@@ -157,8 +141,9 @@
 "Complete %@" = "Completar %@";
 "Senior English Coach · 14 yrs" = "Profesor senior de inglés · 14 años";
 "Curriculum" = "Plan de estudios";
-"Lifetime access" = "Acceso de por vida";
-"Payment successful" = "Pago exitoso";
+"Full access" = "Acceso completo";
+"Free" = "Gratis";
+"Enrolled successfully" = "Inscripción exitosa";
 "🎉 New certificate!" = "🎉 ¡Nuevo certificado!";
 "%@ — view it in Certificates" = "%@ — véelo en Certificados";
 
@@ -277,7 +262,6 @@
 "Live Classes" = "Clases en vivo";
 "Progress" = "Progreso";
 "Log out" = "Cerrar sesión";
-"Premium" = "Premium";
 
 /* ── ETCTab (tab bar labels) ── */
 "Courses" = "Cursos";
@@ -313,7 +297,7 @@
 "done" = "hecho";
 
 /* ── ProfileScreen ── */
-"Premium member" = "Miembro Premium";
+"Member" = "Miembro";
 
 /* ── MyProgressScreen ── */
 "%d day streak" = "%d días de racha";

@@ -85,8 +85,6 @@ struct ETCSearchScreen: View {
             MyProgressScreen().appSizeClass()
         case .certificates:
             CertificatesScreen().appSizeClass()
-        case .premiumPlans:
-            PremiumPlansScreen().appSizeClass()
         case .settings:
             SettingsScreen(showTabBar: $settingsTabBarStub)
                 .environmentObject(authVM)

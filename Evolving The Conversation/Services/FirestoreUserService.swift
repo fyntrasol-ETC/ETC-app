@@ -14,9 +14,10 @@ struct FirestoreUserService {
                     "email": user.email ?? "",
                     "createdAt": FieldValue.serverTimestamp(),
                     "xp": 0,
-                    "streak": 0,
-                    "isPremium": false,
-                    "premiumPlan": NSNull()
+                    "streak": 0
+                    // Kept commented out instead of deleted (shared Firestore schema with Android):
+                    // "isPremium": false,
+                    // "premiumPlan": NSNull()
                 ]
                 try await ref.setData(data)
             }

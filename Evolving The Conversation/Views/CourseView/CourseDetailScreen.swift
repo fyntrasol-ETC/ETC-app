@@ -11,12 +11,11 @@ struct CourseDetailScreen: View {
     @State private var activeLesson: CourseLesson? = nil
     @ObservedObject private var certService = CertificateService.shared
 
-    @State private var isUnlocked: Bool = false
-    @State private var showPremiumPlans: Bool = false
-    @State private var showPaymentToast: Bool = false
+    @State private var showEnrolledToast: Bool = false
     @State private var showCertificatesFromToast: Bool = false
 
     private var enrollment: Enrollment { progress.enrollments[course.id] ?? Enrollment() }
+    private var isEnrolled: Bool { progress.enrollments[course.id] != nil }
 
     private var sortedLessons: [CourseLesson] {
         course.lessons.sorted { $0.order < $1.order }
@@ -30,31 +29,17 @@ struct CourseDetailScreen: View {
         }
     }
 
-    private var userKey: String {
-        authVM.currentUser?.email ?? "guest"
-    }
-    private var unlockDefaultsKey: String {
-        "course_unlocked_\(userKey)_\(course.id)"
-    }
-
-    private func loadUnlockState() {
-        isUnlocked = UserDefaults.standard.bool(forKey: unlockDefaultsKey)
-    }
-
-    private func unlockCourse() {
-        isUnlocked = true
-        UserDefaults.standard.set(true, forKey: unlockDefaultsKey)
-
+    private func enrollInCourse() {
         if let firstLesson = sortedLessons.first {
             Task { await progress.enroll(courseId: course.id, firstLessonId: firstLesson.id) }
         }
 
         withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-            showPaymentToast = true
+            showEnrolledToast = true
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
             withAnimation(.easeInOut(duration: 0.25)) {
-                showPaymentToast = false
+                showEnrolledToast = false
             }
         }
     }
@@ -196,24 +181,10 @@ struct CourseDetailScreen: View {
 
                         ForEach(Array(sortedLessons.enumerated()), id: \.element.id) { i, lesson in
                             let state = enrollment.state(for: lesson, in: course)
-                            let isPaymentLocked = !isUnlocked && i > 0
 
-                            ZStack {
-                                LessonRow(index: i, lesson: lesson, state: state) {
-                                    if state != .locked && !isPaymentLocked {
-                                        activeLesson = lesson
-                                    }
-                                }
-                                .blur(radius: isPaymentLocked ? 6 : 0)
-                                .allowsHitTesting(!isPaymentLocked)
-
-                                if isPaymentLocked {
-                                    Image(systemName: "lock.fill")
-                                        .font(.system(size: AppSizing.fontSize(base: 15, sizeClass: sc), weight: .semibold))
-                                        .foregroundColor(.white)
-                                        .padding(10)
-                                        .background(Circle().fill(Color.black.opacity(0.55)))
-                                        .allowsHitTesting(false)
+                            LessonRow(index: i, lesson: lesson, state: state) {
+                                if state != .locked {
+                                    activeLesson = lesson
                                 }
                             }
                             .padding(.horizontal, pad.md)
@@ -228,21 +199,21 @@ struct CourseDetailScreen: View {
             }
 
             // ── Bottom bar ───────────────────────────────────────────
-            if !isUnlocked {
+            if !isEnrolled {
                 HStack {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Lifetime access")
+                        Text(NSLocalizedString("Full access", comment: ""))
                             .font(AppTheme.Typography.caption(sc))
                             .foregroundColor(AppTheme.Colors.textSecondaryFallback)
-                        Text("$49.00")
+                        Text(NSLocalizedString("Free", comment: ""))
                             .font(AppTheme.Typography.title1(sc))
-                            .foregroundColor(AppTheme.Colors.textPrimaryFallback)
+                            .foregroundColor(AppTheme.Colors.greenFallback)
                     }
                     Spacer()
 
                     ETCButton(
-                        title: "Enroll now",
-                        action: { showPremiumPlans = true }
+                        title: NSLocalizedString("Enroll now", comment: ""),
+                        action: { enrollInCourse() }
                     )
                     .frame(maxWidth: enrollButtonWidth)
                 }
@@ -254,8 +225,8 @@ struct CourseDetailScreen: View {
             }
         }
         .overlay(alignment: .top) {
-            if showPaymentToast {
-                PaymentToast(sc: sc)
+            if showEnrolledToast {
+                EnrolledToast(sc: sc)
                     .padding(.top, AppSizing.scaled(56, sc))
                     .transition(.move(edge: .top).combined(with: .opacity))
                     .zIndex(10)
@@ -280,12 +251,8 @@ struct CourseDetailScreen: View {
         }
         .ignoresSafeArea(edges: .bottom)
         .onAppear {
-            loadUnlockState()
+            progress.listenAll()
             certService.start()
-        }
-        .fullScreenCover(isPresented: $showPremiumPlans) {
-            PremiumPlansScreen(onPurchaseComplete: { unlockCourse() })
-                .appSizeClass()
         }
         .fullScreenCover(item: $activeLesson) { lesson in
             VideoLessonScreen(course: course, lesson: lesson, onBack: { activeLesson = nil })
@@ -297,9 +264,9 @@ struct CourseDetailScreen: View {
     }
 }
 
-// MARK: - Payment Toast (brand-green background — fine in both modes)
+// MARK: - Enrolled Toast (brand-green background — fine in both modes)
 
-private struct PaymentToast: View {
+private struct EnrolledToast: View {
     let sc: AppSizing.SizeClass
 
     var body: some View {
@@ -307,7 +274,7 @@ private struct PaymentToast: View {
             Image(systemName: "checkmark.circle.fill")
                 .font(.system(size: AppSizing.fontSize(base: 16, sizeClass: sc)))
                 .foregroundColor(.white)
-            Text("Payment successful")
+            Text(NSLocalizedString("Enrolled successfully", comment: ""))
                 .font(AppTheme.Typography.subheadline(sc))
                 .fontWeight(.semibold)
                 .foregroundColor(.white)

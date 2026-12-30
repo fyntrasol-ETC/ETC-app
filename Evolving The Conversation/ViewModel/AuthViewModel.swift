@@ -213,19 +213,78 @@ final class AuthViewModel: NSObject, ObservableObject {
     }
 
     // ── Apple Sign-In ────────────────────────────────────────────────
-    func signInWithApple() {
+    func prepareAppleSignInRequest(_ request: ASAuthorizationAppleIDRequest) {
         errorMessage = nil
         let nonce = randomNonceString()
         currentNonce = nonce
-
-        let request = ASAuthorizationAppleIDProvider().createRequest()
         request.requestedScopes = [.fullName, .email]
         request.nonce = sha256(nonce)
+    }
 
-        let controller = ASAuthorizationController(authorizationRequests: [request])
-        controller.delegate = self
-        controller.presentationContextProvider = self
-        controller.performRequests()
+    func handleAppleSignInCompletion(_ result: Result<ASAuthorization, Error>) {
+        switch result {
+        case .failure(let error):
+            if let authError = error as? ASAuthorizationError, authError.code == .canceled {
+                return
+            }
+            errorMessage = AuthError.appleSignInFailed(error.localizedDescription).errorDescription
+
+        case .success(let authorization):
+            guard
+                let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential,
+                let tokenData = appleIDCredential.identityToken,
+                let tokenString = String(data: tokenData, encoding: .utf8)
+            else {
+                errorMessage = AuthError.appleSignInFailed("Apple Sign-In failed.").errorDescription
+                return
+            }
+
+            guard let nonce = currentNonce else {
+                errorMessage = AuthError.appleSignInFailed("Apple Sign-In failed: missing nonce.").errorDescription
+                return
+            }
+            currentNonce = nil
+
+            let fullName = appleIDCredential.fullName
+            let formattedName = PersonNameComponentsFormatter.localizedString(from: fullName ?? PersonNameComponents(), style: .default)
+                .trimmingCharacters(in: .whitespacesAndNewlines)
+
+            let credential = OAuthProvider.appleCredential(
+                withIDToken: tokenString,
+                rawNonce: nonce,
+                fullName: fullName
+            )
+
+            Task { @MainActor in
+                isLoading = true
+                defer { isLoading = false }
+                do {
+                    let authResult = try await Auth.auth().signIn(with: credential)
+
+                    // Apple only returns fullName on the user's very first sign-in.
+                    // Persist it to Firebase Auth and Firestore so it is never lost.
+                    if !formattedName.isEmpty {
+                        if (authResult.user.displayName ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                            let changeRequest = authResult.user.createProfileChangeRequest()
+                            changeRequest.displayName = formattedName
+                            try? await changeRequest.commitChanges()
+                            try? await authResult.user.reload()
+                        }
+                        let updatedUser = mapFirebaseUser(authResult.user)
+                        self.authState = .signedIn(updatedUser)
+                        // Ensure full user document exists (with Android-expected fields)
+                        // before merging the Apple display name.
+                        await FirestoreUserService.ensureUserDocument(for: updatedUser)
+                        try? await Firestore.firestore()
+                            .collection("users")
+                            .document(authResult.user.uid)
+                            .setData(["name": formattedName], merge: true)
+                    }
+                } catch let e as NSError {
+                    errorMessage = AuthError.appleSignInFailed(friendlyMessage(e)).errorDescription
+                }
+            }
+        }
     }
  
     // ── Sign Out ─────────────────────────────────────────────────────
@@ -324,54 +383,5 @@ final class AuthViewModel: NSObject, ObservableObject {
         let data   = Data(input.utf8)
         let hashed = SHA256.hash(data: data)
         return hashed.compactMap { String(format: "%02x", $0) }.joined()
-    }
-}
-
-// MARK: - Apple Sign-In Delegates
-extension AuthViewModel: ASAuthorizationControllerDelegate {
-    nonisolated func authorizationController(
-        controller: ASAuthorizationController,
-        didCompleteWithAuthorization authorization: ASAuthorization
-    ) {
-        guard
-            let appleIDCredential = authorization.credential as? ASAuthorizationAppleIDCredential,
-            let tokenData = appleIDCredential.identityToken,
-            let tokenString = String(data: tokenData, encoding: .utf8)
-        else {
-            Task { @MainActor in self.errorMessage = "Apple Sign-In failed." }
-            return
-        }
-
-        let fullName = appleIDCredential.fullName
-
-        // Jump to MainActor to safely read currentNonce
-        Task { @MainActor in
-            guard let nonce = self.currentNonce else {
-                self.errorMessage = "Apple Sign-In failed: missing nonce."
-                return
-            }
-
-            let credential = OAuthProvider.appleCredential(
-                withIDToken: tokenString,
-                rawNonce: nonce,
-                fullName: fullName
-            )
-
-            self.isLoading = true
-            defer { self.isLoading = false }
-            do {
-                try await Auth.auth().signIn(with: credential)
-            } catch let e as NSError {
-                self.errorMessage = self.friendlyMessage(e)
-            }
-        }
-    }
-}
-extension AuthViewModel: ASAuthorizationControllerPresentationContextProviding {
-    nonisolated func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap { $0.windows }
-            .first { $0.isKeyWindow } ?? UIWindow()
     }
 }

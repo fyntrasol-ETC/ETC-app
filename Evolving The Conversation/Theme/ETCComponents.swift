@@ -174,24 +174,14 @@ struct ETCDrawerMenu: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, 6)
 
-            // User name · Premium
-            HStack(spacing: 6) {
-                Text(
-                    authVM.currentUser?.displayName?.components(separatedBy: " ").first
-                    ?? authVM.currentUser?.email?.components(separatedBy: "@").first
-                    ?? "User"
-                )
-                .font(AppTheme.Typography.subheadline(sc))
-                .foregroundColor(AppTheme.Colors.textSecondaryFallback)
-
-                Text("·")
-                    .foregroundColor(AppTheme.Colors.textSecondaryFallback)
-
-                Text(NSLocalizedString("Premium", comment: ""))
-                    .font(.system(size: AppSizing.fontSize(base: 13, sizeClass: sc), weight: .semibold))
-                    
-                    .foregroundColor(AppTheme.Colors.primaryFallback)
-            }
+            // User name
+            Text(
+                authVM.currentUser?.displayName?.components(separatedBy: " ").first
+                ?? authVM.currentUser?.email?.components(separatedBy: "@").first
+                ?? "User"
+            )
+            .font(AppTheme.Typography.subheadline(sc))
+            .foregroundColor(AppTheme.Colors.textSecondaryFallback)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(pad.md)

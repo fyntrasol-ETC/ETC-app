@@ -1,4 +1,5 @@
 import SwiftUI
+import AuthenticationServices
 
 // MARK: - Login Screen
 struct LoginScreen: View {
@@ -77,12 +78,20 @@ struct LoginScreen: View {
                 ETCDividerRow(label: "or continue with")
 
                 // ── Social buttons ────────────────────────
-                HStack(spacing: pad.sm) {
+                let btn = AppSizing.Button.forClass(sc)
+                VStack(spacing: pad.sm) {
+                    SignInWithAppleButton(.signIn) { request in
+                        authVM.prepareAppleSignInRequest(request)
+                    } onCompletion: { result in
+                        authVM.handleAppleSignInCompletion(result)
+                    }
+                    .signInWithAppleButtonStyle(authVM.isDarkMode ? .white : .black)
+                    .frame(maxWidth: .infinity)
+                    .frame(height: btn.height)
+                    .cornerRadius(btn.cornerRadius)
+
                     ETCSocialButton(title: "Google", icon: "google", isSystemImage: false, iconSize: 28) {
                         Task { await authVM.signInWithGoogle() }
-                    }
-                    ETCSocialButton(title: "Apple", icon: "apple", isSystemImage: false) {
-                        authVM.signInWithApple()
                     }
                 }
 

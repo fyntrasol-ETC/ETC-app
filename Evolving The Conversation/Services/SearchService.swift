@@ -15,7 +15,7 @@ struct SearchResult: Identifiable {
 // MARK: - App Screen Destination
 //
 // The static, always-available screens surfaced from the Profile tab menu
-// (My Progress, Certificates, Premium Plans, Settings, Help Center) and
+// (My Progress, Certificates, Settings, Help Center) and
 // the Practice tab menu (Speaking/Listening/Writing Practice, Grammar,
 // Vocabulary, Quiz Center, AI Tutor). Unlike courses/lessons these don't
 // belong to CourseCatalog, so they're modeled separately and matched the
@@ -24,7 +24,6 @@ enum AppScreenDestination: String, CaseIterable, Identifiable {
     // Profile tab
     case myProgress     = "My Progress"
     case certificates   = "Certificates"
-    case premiumPlans   = "Premium Plans"
     case settings       = "Settings"
     case helpCenter     = "Help Center"
     case changePassword = "Change Password"
@@ -49,7 +48,6 @@ enum AppScreenDestination: String, CaseIterable, Identifiable {
         switch self {
         case .myProgress:        return "chart.bar.fill"
         case .certificates:      return "rosette"
-        case .premiumPlans:      return "trophy.fill"
         case .settings:          return "gearshape.fill"
         case .helpCenter:        return "questionmark.circle.fill"
         case .changePassword:    return "lock.rotation"
@@ -124,7 +122,7 @@ final class SearchService {
     // MARK: - Screen search
     //
     // Matches against the app's static menu screens — both the Profile
-    // tab (My Progress, Certificates, Premium Plans, Settings, Help
+    // tab (My Progress, Certificates, Settings, Help
     // Center) and the Practice tab (Speaking/Listening/Writing Practice,
     // Grammar, Vocabulary, Quiz Center, AI Tutor) — using the same prefix
     // rule as the catalog search above.

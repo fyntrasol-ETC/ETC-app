@@ -16,11 +16,11 @@ struct HelpCenterScreen: View {
     // exist in Localizable.strings. ──
     private let faqs: [FAQ] = [
         FAQ(question: NSLocalizedString("How do I reset my streak?", comment: ""),
-            answer: NSLocalizedString("Your streak resets if you miss a day. You can use a streak freeze from the shop to protect it.", comment: "")),
+            answer: NSLocalizedString("Your streak resets if you miss a day. Complete a lesson, quiz, or practice session each day to keep it going.", comment: "")),
         FAQ(question: NSLocalizedString("How are certificates issued?", comment: ""),
             answer: NSLocalizedString("Certificates are issued automatically when you complete all lessons in a course with a passing score.", comment: "")),
         FAQ(question: NSLocalizedString("Can I learn offline?", comment: ""),
-            answer: NSLocalizedString("Yes! Premium members can download lessons for offline access from the course detail screen.", comment: "")),
+            answer: NSLocalizedString("You can practice anytime with our built-in audio lessons, flashcards, and quizzes. An internet connection is required for AI feedback and progress sync.", comment: "")),
     ]
     
     @State private var expanded: UUID? = nil

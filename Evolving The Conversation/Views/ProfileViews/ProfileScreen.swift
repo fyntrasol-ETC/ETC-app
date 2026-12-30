@@ -12,7 +12,7 @@ struct ProfileScreen: View {
     @State private var destination: ProfileDestination? = nil
 
     enum ProfileDestination {
-        case progress, certificates, premium, settings, helpCenter
+        case progress, certificates, settings, helpCenter
         case videoLessons, grammar, vocabulary, quizzes
     }
 
@@ -37,7 +37,6 @@ struct ProfileScreen: View {
                 switch dest {
                 case .progress:      MyProgressScreen()
                 case .certificates:  CertificatesScreen()
-                case .premium:       PremiumPlansScreen()
                     // In ProfileScreen navigationDestination, replace .settings case:
                     case .settings:
                         SettingsScreen(showTabBar: $showTabBar)
@@ -134,9 +133,6 @@ struct ProfileScreen: View {
                     ProfileMenuRow(icon: "rosette",
                                    iconColor: AppTheme.Colors.primaryFallback,
                                    title: NSLocalizedString("Certificates", comment: ""))     { destination = .certificates }
-                    ProfileMenuRow(icon: "trophy.fill",
-                                   iconColor: AppTheme.Colors.primaryFallback,
-                                   title: NSLocalizedString("Premium Plans", comment: ""))    { destination = .premium }
                     ProfileMenuRow(icon: "gearshape.fill",
                                    iconColor: AppTheme.Colors.primaryFallback,
                                    title: NSLocalizedString("Settings", comment: ""))         { destination = .settings }
@@ -240,10 +236,7 @@ private struct ProfileHeaderBand: View {
                     Image(systemName: "star.fill")
                         .font(.system(size: AppSizing.fontSize(base: 11, sizeClass: sc)))
                         .foregroundColor(AppTheme.Colors.greenFallback)
-                    // ── FIX: was a raw "Premium member" literal — now localized.
-                    // NOTE: add "Premium member" = "Miembro Premium"; to Localizable.strings
-                    // (only "Premium" alone currently exists there) ──
-                    Text(NSLocalizedString("Premium member", comment: ""))
+                    Text(NSLocalizedString("Member", comment: ""))
                         .font(AppTheme.Typography.subheadline(sc))
                         .foregroundColor(AppTheme.Colors.greenFallback).fontWeight(.semibold)
                 }
